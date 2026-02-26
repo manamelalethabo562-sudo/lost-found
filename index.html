@@ -1,712 +1,195 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lost & Found - Global Community</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow-x: hidden;
-        }
-        .gradient-header {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 45%, #db2777 100%);
-        }
-        .dark .gradient-header {
-            background: linear-gradient(135deg, #1e2937 0%, #312e81 50%, #4338ca 100%);
-        }
-        .card-hover {
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .card-hover:hover {
-            transform: translateY(-12px) scale(1.04);
-            box-shadow: 0 30px 60px -15px rgb(99 102 241 / 0.4);
-        }
-        .icon-large {
-            font-size: 4.5rem;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .card-hover:hover .icon-large {
-            transform: scale(1.25) rotate(8deg);
-        }
-        .fade-in {
-            animation: fadeIn 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .modal-backdrop {
-            animation: fadeIn 0.4s ease-out;
-        }
-        .slide-in {
-            animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: scale(0.92) translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-        .gradient-green {
-            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-        }
-        .gradient-red {
-            background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
-        }
-        .gradient-blue-purple {
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-        }
-        .glass-modal {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-        }
-        .dark .glass-modal {
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(20px);
-        }
-        /* Enhanced scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f8fafc;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #64748b;
-            border-radius: 9999px;
-        }
-        .dark ::-webkit-scrollbar-track {
-            background: #1e2937;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #94a3b8;
-        }
-        .glow-violet {
-            box-shadow: 0 0 25px -5px rgb(124 58 237 / 0.5);
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lost & Found - Global Community</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{font-family:Inter,Segoe UI,system-ui,sans-serif}
+.glass{background:rgba(255,255,255,.7);backdrop-filter:blur(18px)}
+.dark .glass{background:rgba(15,23,42,.7)}
+.neo{box-shadow:0 10px 25px rgba(0,0,0,.12)}
+.soft{transition:.35s cubic-bezier(.2,.9,.2,1)}
+.soft:hover{transform:translateY(-6px)}
+.hero{
+background:radial-gradient(circle at 30% 30%,#38bdf8,transparent 50%),
+linear-gradient(120deg,#6366f1,#9333ea,#ec4899);
+}
+.dark .hero{
+background:radial-gradient(circle at 30% 30%,#0ea5e9,transparent 50%),
+linear-gradient(120deg,#020617,#1e1b4b,#4c1d95);
+}
+.scroll::-webkit-scrollbar{width:5px}
+.scroll::-webkit-scrollbar-thumb{background:#6366f1;border-radius:999px}
+</style>
 </head>
-<body class="bg-zinc-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300">
-    <div id="app"></div>
-    <script>
-        // Lost & Found App - Vanilla JavaScript Version
-        class LostAndFoundApp {
-            constructor() {
-                this.items = this.loadFromStorage('lostFoundItems') || [];
-                this.favorites = this.loadFromStorage('favoriteItems') || [];
-                this.darkMode = this.loadFromStorage('darkMode') || false;
-                this.searchTerm = '';
-                this.filterType = 'all';
-                this.showPostModal = false;
-                this.showDetailsModal = false;
-                this.selectedItem = null;
-                this.selectedLocation = '';
-                this.formData = {
-                    title: '',
-                    description: '',
-                    category: 'electronics',
-                    type: 'lost',
-                    location: '',
-                    latitude: '',
-                    longitude: '',
-                    dateFound: new Date().toISOString().split('T')[0],
-                    userName: '',
-                    userEmail: '',
-                    userPhone: '',
-                    userWhatsApp: '',
-                    reward: '',
-                };
-                this.categories = [
-                    { id: 'electronics', label: 'Electronics', icon: '📱' },
-                    { id: 'jewelry', label: 'Jewelry', icon: '💍' },
-                    { id: 'documents', label: 'Documents', icon: '📄' },
-                    { id: 'keys', label: 'Keys', icon: '🔑' },
-                    { id: 'clothing', label: 'Clothing', icon: '👕' },
-                    { id: 'pets', label: 'Pets', icon: '🐾' },
-                    { id: 'accessories', label: 'Accessories', icon: '👜' },
-                    { id: 'other', label: 'Other', icon: '📦' },
-                ];
-                this.applyDarkMode();
-                this.render();
-            }
-            loadFromStorage(key) {
-                try {
-                    return JSON.parse(localStorage.getItem(key));
-                } catch (e) {
-                    return null;
-                }
-            }
-            saveToStorage(key, value) {
-                localStorage.setItem(key, JSON.stringify(value));
-            }
-            applyDarkMode() {
-                if (this.darkMode) {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
-            }
-            toggleDarkMode() {
-                this.darkMode = !this.darkMode;
-                this.saveToStorage('darkMode', this.darkMode);
-                this.applyDarkMode();
-                this.render();
-            }
-            handleAddItem(e) {
-                e.preventDefault();
-                if (!this.formData.title || !this.formData.userName || !this.formData.location) {
-                    alert('Please fill in required fields: Title, Name, and Location');
-                    return;
-                }
-                const newItem = {
-                    id: Date.now(),
-                    ...this.formData,
-                    createdAt: new Date().toISOString(),
-                    views: 0,
-                };
-                this.items.unshift(newItem);
-                this.saveToStorage('lostFoundItems', this.items);
-               
-                this.formData = {
-                    title: '',
-                    description: '',
-                    category: 'electronics',
-                    type: 'lost',
-                    location: '',
-                    latitude: '',
-                    longitude: '',
-                    dateFound: new Date().toISOString().split('T')[0],
-                    userName: '',
-                    userEmail: '',
-                    userPhone: '',
-                    userWhatsApp: '',
-                    reward: '',
-                };
-                this.showPostModal = false;
-                this.render();
-            }
-            toggleFavorite(itemId) {
-                const index = this.favorites.indexOf(itemId);
-                if (index > -1) {
-                    this.favorites.splice(index, 1);
-                } else {
-                    this.favorites.push(itemId);
-                }
-                this.saveToStorage('favoriteItems', this.favorites);
-                this.render();
-            }
-            getFilteredItems() {
-                return this.items.filter(item => {
-                    const matchesSearch =
-                        item.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-                        item.description.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-                        item.location.toLowerCase().includes(this.searchTerm.toLowerCase());
-                   
-                    const matchesType = this.filterType === 'all' || item.type === this.filterType;
-                    const matchesLocation = !this.selectedLocation || item.location.toLowerCase().includes(this.selectedLocation.toLowerCase());
-                   
-                    return matchesSearch && matchesType && matchesLocation;
-                });
-            }
-            getCategoryIcon(categoryId) {
-                const category = this.categories.find(c => c.id === categoryId);
-                return category ? category.icon : '📦';
-            }
-            getCategoryLabel(categoryId) {
-                const category = this.categories.find(c => c.id === categoryId);
-                return category ? category.label : 'Other';
-            }
-            getTypeColor(type) {
-                return type === 'lost' ? 'gradient-red' : 'gradient-green';
-            }
-            getTypeLabel(type) {
-                return type === 'lost' ? '🔴 LOST' : '🟢 FOUND';
-            }
-            openMapsDirection(item) {
-                const mapsUrl = item.latitude && item.longitude
-                    ? `https://www.google.com/maps/search/${encodeURIComponent(item.location)}/@${item.latitude},${item.longitude},15z`
-                    : `https://www.google.com/maps/search/${encodeURIComponent(item.location)}`;
-                window.open(mapsUrl, '_blank');
-            }
-            openWhatsApp(phone) {
-                const cleanPhone = phone.replace(/\D/g, '');
-                window.open(`https://wa.me/${cleanPhone}`, '_blank');
-            }
-            render() {
-                const app = document.getElementById('app');
-                const filteredItems = this.getFilteredItems();
-                app.innerHTML = `
-                    <!-- Header -->
-                    <header class="gradient-header text-white sticky top-0 z-40 shadow-2xl">
-                        <div class="max-w-7xl mx-auto px-6 py-7">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-4">
-                                    <div class="text-5xl drop-shadow-xl">🔎</div>
-                                    <div>
-                                        <h1 class="text-5xl font-black tracking-tighter">Lost &amp; Found</h1>
-                                        <p class="text-violet-100 text-base font-medium">Global • Instant • Reunited</p>
-                                    </div>
-                                </div>
-                                <button onclick="app.toggleDarkMode()" class="bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl p-4 transition-all text-2xl shadow-inner">
-                                    ${this.darkMode ? '☀️' : '🌙'}
-                                </button>
-                            </div>
-                        </div>
-                    </header>
-                    <!-- Search & Filter Bar -->
-                    <div class="dark:bg-slate-900 bg-white border-b border-violet-100 sticky top-20 z-30 shadow-xl">
-                        <div class="max-w-7xl mx-auto px-6 py-7">
-                            <div class="flex flex-col gap-6">
-                                <div class="flex gap-3 flex-col md:flex-row">
-                                    <div class="flex-1 relative">
-                                        <input
-                                            type="text"
-                                            placeholder="Search items, locations, descriptions..."
-                                            value="${this.searchTerm}"
-                                            onkeyup="app.searchTerm = this.value; app.render();"
-                                            class="w-full pl-14 pr-6 py-4 rounded-3xl border-2 border-transparent bg-white dark:bg-slate-800 dark:border-slate-700 text-lg shadow-inner focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 transition-all"
-                                        />
-                                        <span class="absolute left-6 top-4 text-2xl">🔍</span>
-                                    </div>
-                                    <button
-                                        onclick="app.showPostModal = true; app.render();"
-                                        class="gradient-green text-white font-bold py-4 px-10 rounded-3xl flex items-center gap-3 text-lg transition-all transform hover:scale-105 shadow-2xl hover:shadow-emerald-500/50"
-                                    >
-                                        ➕ <span>Post New Item</span>
-                                    </button>
-                                </div>
-                                <div class="flex flex-wrap gap-3">
-                                    ${['all', 'lost', 'found'].map(type => `
-                                        <button
-                                            onclick="app.filterType = '${type}'; app.render();"
-                                            class="px-8 py-3 rounded-3xl font-semibold transition-all text-base ${
-                                                this.filterType === type
-                                                    ? 'gradient-blue-purple text-white shadow-2xl glow-violet scale-105'
-                                                    : 'dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 bg-white border border-slate-200 text-slate-700 hover:border-violet-300'
-                                            }"
-                                        >
-                                            ${type === 'all' ? '🌍 All' : type === 'lost' ? '🔴 Lost' : '🟢 Found'}
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Main Content -->
-                    <div class="max-w-7xl mx-auto px-6 py-10">
-                        ${filteredItems.length === 0 ? `
-                            <div class="text-center py-24">
-                                <div class="text-8xl mb-8 opacity-40">🌫️</div>
-                                <p class="text-3xl font-semibold tracking-tight">Nothing found</p>
-                                <p class="mt-3 text-slate-500 dark:text-slate-400 text-xl">Try broadening your search or post a new item</p>
-                            </div>
-                        ` : `
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                ${filteredItems.map(item => `
-                                    <div
-                                        onclick="app.selectedItem = ${JSON.stringify(item).replace(/"/g, '&quot;')}; app.showDetailsModal = true; app.render();"
-                                        class="dark:bg-slate-900 bg-white border border-transparent dark:border-slate-800 rounded-3xl overflow-hidden card-hover cursor-pointer group shadow-xl"
-                                    >
-                                        <!-- Hero Image Area -->
-                                        <div class="h-56 bg-gradient-to-br from-violet-100 to-fuchsia-100 dark:from-slate-800 dark:to-slate-950 flex items-center justify-center relative overflow-hidden">
-                                            <div class="icon-large drop-shadow-2xl">${this.getCategoryIcon(item.category)}</div>
-                                            <div class="${this.getTypeColor(item.type)} absolute top-5 right-5 px-5 py-1.5 rounded-3xl font-bold text-white text-xs tracking-[1.5px] shadow-xl">
-                                                ${this.getTypeLabel(item.type)}
-                                            </div>
-                                        </div>
-                                        <!-- Content -->
-                                        <div class="p-7">
-                                            <h3 class="text-2xl font-semibold mb-4 line-clamp-2 leading-tight group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-                                                ${item.title}
-                                            </h3>
-                                            <div class="flex items-center gap-3 text-sm mb-4">
-                                                <span class="text-xl">📍</span>
-                                                <span class="dark:text-slate-400 text-slate-600 font-medium">${item.location}</span>
-                                            </div>
-                                            <div class="flex items-center gap-3 text-sm mb-6">
-                                                <span class="text-xl">📅</span>
-                                                <span class="dark:text-slate-400 text-slate-600">${new Date(item.dateFound).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                                            </div>
-                                            ${item.description ? `
-                                                <p class="text-slate-600 dark:text-slate-400 text-[15px] line-clamp-2 mb-6">
-                                                    ${item.description}
-                                                </p>
-                                            ` : ''}
-                                            ${item.reward ? `
-                                                <div class="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 px-4 py-2 rounded-2xl text-sm font-semibold mb-6">
-                                                    💎 ${item.reward}
-                                                </div>
-                                            ` : ''}
-                                            <div class="flex gap-3">
-                                                <button
-                                                    onclick="event.stopPropagation(); app.toggleFavorite(${item.id}); app.render();"
-                                                    class="flex-1 py-4 rounded-2xl font-semibold transition-all ${
-                                                        this.favorites.includes(item.id)
-                                                            ? 'bg-rose-500 text-white shadow-inner'
-                                                            : 'dark:bg-slate-800 bg-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                                                    }"
-                                                >
-                                                    ❤️ ${this.favorites.includes(item.id) ? 'Saved' : 'Save'}
-                                                </button>
-                                                <button
-                                                    onclick="event.stopPropagation(); app.openMapsDirection(${JSON.stringify(item).replace(/"/g, '&quot;')});"
-                                                    class="flex-1 py-4 rounded-2xl gradient-green text-white font-semibold transition-all hover:brightness-110"
-                                                >
-                                                    🗺️ Directions
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        `}
-                    </div>
-                    ${this.showPostModal ? this.renderPostModal() : ''}
-                    ${this.showDetailsModal ? this.renderDetailsModal() : ''}
-                    <!-- Footer -->
-                    <footer class="dark:bg-slate-900 bg-white border-t border-slate-200 dark:border-slate-800 py-12 mt-12">
-                        <div class="max-w-7xl mx-auto px-6 text-center">
-                            <p class="text-slate-500 dark:text-slate-400 font-medium">
-                                © 2026 Lost &amp; Found • Connecting the world, one lost item at a time
-                            </p>
-                            <div class="flex justify-center gap-8 text-sm mt-6 text-slate-400 dark:text-slate-500">
-                                <span>🌍 Worldwide</span>
-                                <span>🔒 Privacy First</span>
-                                <span>💖 Community Powered</span>
-                            </div>
-                        </div>
-                    </footer>
-                `;
-            }
-            renderPostModal() {
-                return `
-                    <div class="fixed inset-0 bg-black/70 backdrop-blur-2xl z-50 flex items-center justify-center p-6 modal-backdrop">
-                        <div class="glass-modal rounded-3xl w-full max-w-2xl shadow-2xl slide-in overflow-hidden border border-white/30 dark:border-slate-700">
-                            <div class="flex items-center justify-between px-8 py-7 border-b border-slate-200 dark:border-slate-700">
-                                <h2 class="text-3xl font-semibold tracking-tight">Share a Lost or Found Item</h2>
-                                <button
-                                    onclick="app.showPostModal = false; app.render();"
-                                    class="text-4xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                                >
-                                    ✕
-                                </button>
-                            </div>
-                            <form onsubmit="app.handleAddItem(event)" class="p-8 space-y-8 max-h-[75vh] overflow-y-auto">
-                                <!-- Type -->
-                                <div>
-                                    <label class="block text-sm font-semibold mb-4 text-slate-500 dark:text-slate-400">WHAT ARE YOU POSTING?</label>
-                                    <div class="flex gap-4">
-                                        ${['lost', 'found'].map(type => `
-                                            <button
-                                                type="button"
-                                                onclick="app.formData.type = '${type}'; app.render();"
-                                                class="flex-1 py-5 rounded-3xl font-bold text-lg transition-all ${
-                                                    this.formData.type === type
-                                                        ? `${type === 'lost' ? 'gradient-red' : 'gradient-green'} text-white shadow-xl`
-                                                        : 'bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-violet-300'
-                                                }"
-                                            >
-                                                ${type === 'lost' ? '🔴 I Lost Something' : '🟢 I Found Something'}
-                                            </button>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                                <!-- Title -->
-                                <div>
-                                    <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">ITEM TITLE</label>
-                                    <input
-                                        type="text"
-                                        value="${this.formData.title}"
-                                        onchange="app.formData.title = this.value"
-                                        placeholder="Black leather wallet with gold initials"
-                                        class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 text-lg"
-                                    />
-                                </div>
-                                <!-- Category -->
-                                <div>
-                                    <label class="block text-sm font-semibold mb-4 text-slate-500 dark:text-slate-400">CATEGORY</label>
-                                    <div class="grid grid-cols-4 gap-3">
-                                        ${this.categories.map(cat => `
-                                            <button
-                                                type="button"
-                                                onclick="app.formData.category = '${cat.id}'; app.render();"
-                                                class="aspect-square flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all text-sm font-medium ${
-                                                    this.formData.category === cat.id
-                                                        ? 'border-violet-500 bg-violet-50 dark:bg-violet-950 text-violet-700 dark:text-violet-300 shadow-inner'
-                                                        : 'border-slate-200 dark:border-slate-700 hover:border-violet-300'
-                                                }"
-                                            >
-                                                <span class="text-4xl">${cat.icon}</span>
-                                                <span>${cat.label}</span>
-                                            </button>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                                <!-- Description -->
-                                <div>
-                                    <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">DETAILED DESCRIPTION</label>
-                                    <textarea
-                                        placeholder="Color, brand, unique marks, condition..."
-                                        rows="4"
-                                        onchange="app.formData.description = this.value"
-                                        class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 text-lg resize-none"
-                                    >${this.formData.description}</textarea>
-                                </div>
-                                <!-- Location + Date -->
-                                <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
-                                    <div class="md:col-span-3">
-                                        <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">WHERE?</label>
-                                        <input
-                                            type="text"
-                                            value="${this.formData.location}"
-                                            onchange="app.formData.location = this.value"
-                                            placeholder="Times Square, New York"
-                                            class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 text-lg"
-                                        />
-                                    </div>
-                                    <div class="md:col-span-2">
-                                        <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">DATE</label>
-                                        <input
-                                            type="date"
-                                            value="${this.formData.dateFound}"
-                                            onchange="app.formData.dateFound = this.value"
-                                            class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 text-lg"
-                                        />
-                                    </div>
-                                </div>
-                                <!-- Coordinates -->
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">LATITUDE (optional)</label>
-                                        <input
-                                            type="text"
-                                            value="${this.formData.latitude}"
-                                            onchange="app.formData.latitude = this.value"
-                                            placeholder="40.7589"
-                                            class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">LONGITUDE (optional)</label>
-                                        <input
-                                            type="text"
-                                            value="${this.formData.longitude}"
-                                            onchange="app.formData.longitude = this.value"
-                                            placeholder="-73.9851"
-                                            class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30"
-                                        />
-                                    </div>
-                                </div>
-                                <!-- Reward -->
-                                <div>
-                                    <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">REWARD (optional)</label>
-                                    <input
-                                        type="text"
-                                        value="${this.formData.reward}"
-                                        onchange="app.formData.reward = this.value"
-                                        placeholder="₹500 or a big thank you!"
-                                        class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 text-lg"
-                                    />
-                                </div>
-                                <!-- Contact -->
-                                <div class="pt-6 border-t border-slate-200 dark:border-slate-700">
-                                    <h3 class="font-semibold text-xl mb-6">Your Contact Details</h3>
-                                    <div class="space-y-6">
-                                        <div>
-                                            <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">FULL NAME</label>
-                                            <input
-                                                type="text"
-                                                value="${this.formData.userName}"
-                                                onchange="app.formData.userName = this.value"
-                                                placeholder="Alex Rivera"
-                                                class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30 text-lg"
-                                            />
-                                        </div>
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div>
-                                                <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">EMAIL</label>
-                                                <input
-                                                    type="email"
-                                                    value="${this.formData.userEmail}"
-                                                    onchange="app.formData.userEmail = this.value"
-                                                    placeholder="you@email.com"
-                                                    class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">PHONE</label>
-                                                <input
-                                                    type="tel"
-                                                    value="${this.formData.userPhone}"
-                                                    onchange="app.formData.userPhone = this.value"
-                                                    placeholder="+91 98765 43210"
-                                                    class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label class="block text-sm font-semibold mb-3 text-slate-500 dark:text-slate-400">WHATSAPP (optional)</label>
-                                            <input
-                                                type="tel"
-                                                value="${this.formData.userWhatsApp}"
-                                                onchange="app.formData.userWhatsApp = this.value"
-                                                placeholder="+91 98765 43210"
-                                                class="w-full px-6 py-5 rounded-3xl border-2 border-slate-200 dark:border-slate-700 focus:border-violet-400 focus:ring-4 focus:ring-violet-300/30"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex gap-4 pt-8">
-                                    <button
-                                        type="button"
-                                        onclick="app.showPostModal = false; app.render();"
-                                        class="flex-1 py-6 rounded-3xl font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
-                                    >
-                                        CANCEL
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        class="flex-1 py-6 rounded-3xl gradient-green text-white font-bold text-xl transition-all shadow-xl hover:brightness-110"
-                                    >
-                                        PUBLISH TO COMMUNITY
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                `;
-            }
-            renderDetailsModal() {
-                const item = this.selectedItem;
-                if (!item) return '';
-                return `
-                    <div class="fixed inset-0 bg-black/70 backdrop-blur-2xl z-50 flex items-center justify-center p-6 modal-backdrop">
-                        <div class="glass-modal rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden slide-in border border-white/30 dark:border-slate-700">
-                            <!-- Header -->
-                            <div class="${this.getTypeColor(item.type)} text-white p-9 relative">
-                                <button
-                                    onclick="app.showDetailsModal = false; app.render();"
-                                    class="absolute top-6 right-6 bg-white/20 hover:bg-white/30 w-11 h-11 flex items-center justify-center rounded-2xl text-3xl transition-all"
-                                >
-                                    ✕
-                                </button>
-                                <div class="flex items-center gap-6">
-                                    <div class="text-7xl drop-shadow-xl">${this.getCategoryIcon(item.category)}</div>
-                                    <div>
-                                        <h2 class="text-4xl font-bold tracking-tight leading-none">${item.title}</h2>
-                                        <p class="text-xl mt-2 opacity-90">${this.getTypeLabel(item.type)}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="p-9 max-h-[70vh] overflow-y-auto space-y-10">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-9">
-                                    <div>
-                                        <p class="uppercase text-xs tracking-widest font-semibold text-slate-400 dark:text-slate-500 mb-2">CATEGORY</p>
-                                        <p class="text-2xl">${this.getCategoryLabel(item.category)}</p>
-                                    </div>
-                                    <div>
-                                        <p class="uppercase text-xs tracking-widest font-semibold text-slate-400 dark:text-slate-500 mb-2">DATE</p>
-                                        <p class="text-2xl">${new Date(item.dateFound).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
-                                    </div>
-                                    <div class="md:col-span-2">
-                                        <p class="uppercase text-xs tracking-widest font-semibold text-slate-400 dark:text-slate-500 mb-2">LOCATION</p>
-                                        <div class="flex items-center gap-4 text-2xl">
-                                            <span>📍</span>
-                                            <span class="font-medium">${item.location}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                ${item.description ? `
-                                <div>
-                                    <p class="uppercase text-xs tracking-widest font-semibold text-slate-400 dark:text-slate-500 mb-3">DESCRIPTION</p>
-                                    <p class="text-lg leading-relaxed text-slate-700 dark:text-slate-300">${item.description}</p>
-                                </div>` : ''}
-                                ${item.reward ? `
-                                <div class="bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950 dark:to-yellow-950 border border-amber-200 dark:border-amber-800 rounded-3xl p-8">
-                                    <p class="uppercase text-xs tracking-widest font-semibold text-amber-600 dark:text-amber-400 mb-2">REWARD OFFERED</p>
-                                    <p class="text-4xl font-semibold text-amber-700 dark:text-amber-300">💰 ${item.reward}</p>
-                                </div>` : ''}
-                                <!-- Contact -->
-                                <div>
-                                    <p class="uppercase text-xs tracking-widest font-semibold text-slate-400 dark:text-slate-500 mb-6">CONTACT THE POSTER</p>
-                                    <div class="space-y-4">
-                                        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 flex items-center gap-6 border border-slate-100 dark:border-slate-700">
-                                            <div class="text-4xl">👤</div>
-                                            <div>
-                                                <p class="text-xs text-slate-400">NAME</p>
-                                                <p class="text-xl font-semibold">${item.userName}</p>
-                                            </div>
-                                        </div>
-                                        ${item.userEmail ? `
-                                        <a href="mailto:${item.userEmail}" class="bg-white dark:bg-slate-800 rounded-3xl p-6 flex items-center gap-6 border border-slate-100 dark:border-slate-700 hover:border-violet-300 transition-all">
-                                            <div class="text-4xl">✉️</div>
-                                            <div>
-                                                <p class="text-xs text-slate-400">EMAIL</p>
-                                                <p class="text-xl font-medium text-violet-600">${item.userEmail}</p>
-                                            </div>
-                                        </a>` : ''}
-                                        ${item.userPhone ? `
-                                        <a href="tel:${item.userPhone}" class="bg-white dark:bg-slate-800 rounded-3xl p-6 flex items-center gap-6 border border-slate-100 dark:border-slate-700 hover:border-emerald-300 transition-all">
-                                            <div class="text-4xl">📱</div>
-                                            <div>
-                                                <p class="text-xs text-slate-400">PHONE</p>
-                                                <p class="text-xl font-medium text-emerald-600">${item.userPhone}</p>
-                                            </div>
-                                        </a>` : ''}
-                                        ${item.userWhatsApp ? `
-                                        <a onclick="app.openWhatsApp('${item.userWhatsApp}');" class="bg-white dark:bg-slate-800 rounded-3xl p-6 flex items-center gap-6 border border-slate-100 dark:border-slate-700 hover:border-emerald-300 transition-all cursor-pointer">
-                                            <div class="text-4xl">💬</div>
-                                            <div>
-                                                <p class="text-xs text-slate-400">WHATSAPP</p>
-                                                <p class="text-xl font-medium text-emerald-600">${item.userWhatsApp}</p>
-                                            </div>
-                                        </a>` : ''}
-                                    </div>
-                                </div>
-                                <!-- Actions -->
-                                <div class="grid grid-cols-2 gap-4 pt-4">
-                                    <button onclick="app.openMapsDirection(app.selectedItem)" class="py-7 rounded-3xl gradient-green text-white font-bold text-xl flex items-center justify-center gap-3 transition-all active:scale-95">
-                                        🗺️ OPEN IN MAPS
-                                    </button>
-                                    <button onclick="app.toggleFavorite(${item.id}); app.render();" class="py-7 rounded-3xl font-bold text-xl flex items-center justify-center gap-3 transition-all ${
-                                        this.favorites.includes(item.id) 
-                                            ? 'bg-rose-500 text-white' 
-                                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
-                                    }">
-                                        ❤️ ${this.favorites.includes(item.id) ? 'SAVED' : 'SAVE ITEM'}
-                                    </button>
-                                </div>
-                                <button onclick="app.showDetailsModal = false; app.render();" class="w-full py-6 text-lg font-semibold rounded-3xl gradient-blue-purple text-white">
-                                    CLOSE WINDOW
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-        }
-        // Initialize app when DOM is ready
-        let app;
-        document.addEventListener('DOMContentLoaded', () => {
-            app = new LostAndFoundApp();
-        });
-    </script>
+
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white transition">
+<div id="app"></div>
+
+<script>
+class LostAndFoundApp {
+constructor(){
+this.items=this.loadFromStorage('lostFoundItems')||[];
+this.favorites=this.loadFromStorage('favoriteItems')||[];
+this.darkMode=this.loadFromStorage('darkMode')||false;
+this.searchTerm='';
+this.filterType='all';
+this.showPostModal=false;
+this.showDetailsModal=false;
+this.selectedItem=null;
+this.selectedLocation='';
+this.formData={
+title:'',description:'',category:'electronics',type:'lost',location:'',latitude:'',longitude:'',dateFound:new Date().toISOString().split('T')[0],userName:'',userEmail:'',userPhone:'',userWhatsApp:'',reward:''};
+this.categories=[
+{id:'electronics',label:'Electronics',icon:'📱'},
+{id:'jewelry',label:'Jewelry',icon:'💍'},
+{id:'documents',label:'Documents',icon:'📄'},
+{id:'keys',label:'Keys',icon:'🔑'},
+{id:'clothing',label:'Clothing',icon:'👕'},
+{id:'pets',label:'Pets',icon:'🐾'},
+{id:'accessories',label:'Accessories',icon:'👜'},
+{id:'other',label:'Other',icon:'📦'}];
+this.applyDarkMode();
+this.render();
+}
+
+loadFromStorage(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null}}
+saveToStorage(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+applyDarkMode(){this.darkMode?document.documentElement.classList.add('dark'):document.documentElement.classList.remove('dark');}
+
+toggleDarkMode(){this.darkMode=!this.darkMode;this.saveToStorage('darkMode',this.darkMode);this.applyDarkMode();this.render();}
+
+handleAddItem(e){
+e.preventDefault();
+if(!this.formData.title||!this.formData.userName||!this.formData.location){alert('Fill required fields');return;}
+const newItem={id:Date.now(),...this.formData,createdAt:new Date().toISOString(),views:0};
+this.items.unshift(newItem);
+this.saveToStorage('lostFoundItems',this.items);
+this.formData={title:'',description:'',category:'electronics',type:'lost',location:'',latitude:'',longitude:'',dateFound:new Date().toISOString().split('T')[0],userName:'',userEmail:'',userPhone:'',userWhatsApp:'',reward:''};
+this.showPostModal=false;
+this.render();}
+
+toggleFavorite(id){const i=this.favorites.indexOf(id);i>-1?this.favorites.splice(i,1):this.favorites.push(id);this.saveToStorage('favoriteItems',this.favorites);this.render();}
+
+getFilteredItems(){return this.items.filter(item=>{
+const s=item.title.toLowerCase().includes(this.searchTerm.toLowerCase())||item.description.toLowerCase().includes(this.searchTerm.toLowerCase())||item.location.toLowerCase().includes(this.searchTerm.toLowerCase());
+const t=this.filterType==='all'||item.type===this.filterType;
+return s&&t;});}
+
+getCategoryIcon(id){const c=this.categories.find(x=>x.id===id);return c?c.icon:'📦'}
+getTypeLabel(t){return t==='lost'?'Lost':'Found'}
+
+openMapsDirection(item){window.open(`https://www.google.com/maps/search/${encodeURIComponent(item.location)}`,'_blank');}
+openWhatsApp(p){window.open(`https://wa.me/${p.replace(/\D/g,'')}`,'_blank');}
+
+render(){
+const app=document.getElementById('app');
+const items=this.getFilteredItems();
+
+app.innerHTML=`
+
+<header class="hero text-white py-10 shadow-xl">
+<div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+<div>
+<h1 class="text-4xl font-black tracking-tight">Lost & Found</h1>
+<p class="opacity-90">Community recovery platform</p>
+</div>
+<button onclick="app.toggleDarkMode()" class="glass px-5 py-3 rounded-xl font-semibold">${this.darkMode?'Light':'Dark'}</button>
+</div>
+</header>
+
+<section class="max-w-7xl mx-auto px-6 -mt-8">
+<div class="glass neo rounded-3xl p-6">
+<div class="flex flex-col md:flex-row gap-4">
+<input value="${this.searchTerm}" onkeyup="app.searchTerm=this.value;app.render();" placeholder="Search items or locations" class="flex-1 px-5 py-4 rounded-xl border dark:bg-slate-900" />
+<button onclick="app.showPostModal=true;app.render();" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-xl font-bold">Post</button>
+</div>
+
+<div class="flex gap-3 mt-5 flex-wrap">
+${['all','lost','found'].map(t=>`
+<button onclick="app.filterType='${t}';app.render();" class="px-5 py-2 rounded-xl ${this.filterType===t?'bg-indigo-600 text-white':'bg-white dark:bg-slate-800'}">${t}</button>
+`).join('')}
+</div>
+</div>
+</section>
+
+<main class="max-w-7xl mx-auto px-6 py-10">
+${items.length===0?`<p class="text-center text-xl opacity-60">No results</p>`:
+`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+${items.map(i=>`
+<div onclick="app.selectedItem=${JSON.stringify(i).replace(/"/g,'&quot;')};app.showDetailsModal=true;app.render();" class="bg-white dark:bg-slate-900 rounded-3xl p-6 neo soft cursor-pointer">
+
+<div class="flex justify-between">
+<span class="text-5xl">${this.getCategoryIcon(i.category)}</span>
+<span class="text-sm font-semibold ${i.type==='lost'?'text-rose-500':'text-emerald-500'}">${this.getTypeLabel(i.type)}</span>
+</div>
+
+<h3 class="text-xl font-bold mt-4">${i.title}</h3>
+<p class="opacity-70 mt-2">📍 ${i.location}</p>
+
+<div class="flex gap-3 mt-5">
+<button onclick="event.stopPropagation();app.toggleFavorite(${i.id});" class="flex-1 bg-slate-100 dark:bg-slate-800 py-2 rounded-lg">❤</button>
+<button onclick="event.stopPropagation();app.openMapsDirection(${JSON.stringify(i).replace(/"/g,'&quot;')});" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg">Map</button>
+</div>
+
+</div>`).join('')}
+</div>`}
+</main>
+
+${this.showPostModal?this.renderPostModal():''}
+${this.showDetailsModal?this.renderDetailsModal():''}
+
+<footer class="text-center py-10 opacity-60">© 2026 Lost & Found</footer>
+`;}
+
+renderPostModal(){
+return `
+<div class="fixed inset-0 bg-black/70 flex justify-center items-center">
+<div class="glass rounded-3xl p-8 w-full max-w-xl scroll max-h-[80vh] overflow-y-auto">
+
+<h2 class="text-2xl font-bold mb-6">New Item</h2>
+<form onsubmit="app.handleAddItem(event)" class="space-y-4">
+
+<input value="${this.formData.title}" onchange="app.formData.title=this.value" placeholder="Title" class="w-full p-3 rounded-lg" />
+<textarea onchange="app.formData.description=this.value" class="w-full p-3 rounded-lg">${this.formData.description}</textarea>
+
+<input value="${this.formData.location}" onchange="app.formData.location=this.value" placeholder="Location" class="w-full p-3 rounded-lg" />
+
+<input value="${this.formData.userName}" onchange="app.formData.userName=this.value" placeholder="Your name" class="w-full p-3 rounded-lg" />
+
+<button class="bg-indigo-600 text-white px-6 py-3 rounded-xl w-full">Publish</button>
+</form>
+
+<button onclick="app.showPostModal=false;app.render();" class="mt-4 w-full">Cancel</button>
+</div>
+</div>`}
+
+renderDetailsModal(){
+const i=this.selectedItem;
+return `
+<div class="fixed inset-0 bg-black/70 flex justify-center items-center">
+<div class="glass rounded-3xl p-8 max-w-lg w-full">
+
+<h2 class="text-2xl font-bold">${i.title}</h2>
+<p class="mt-2">📍 ${i.location}</p>
+<p class="mt-3 opacity-70">${i.description||''}</p>
+
+<div class="flex gap-4 mt-6">
+<button onclick="app.openMapsDirection(app.selectedItem)" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl">Map</button>
+<button onclick="app.toggleFavorite(${i.id});app.render();" class="flex-1 bg-slate-200 dark:bg-slate-800 py-3 rounded-xl">Save</button>
+</div>
+
+<button onclick="app.showDetailsModal=false;app.render();" class="mt-5 w-full">Close</button>
+
+</div>
+</div>`}
+}
+
+let app;document.addEventListener('DOMContentLoaded',()=>{app=new LostAndFoundApp();});
+</script>
 </body>
 </html>
